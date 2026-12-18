@@ -24,3 +24,12 @@ The page with all the features can be found <a href="https://www.spigotmc.org/re
 <br>
 <h2>Contributing</h2>
 See Issues tab to find good starting issues to work on. If you have an addition you would like to make, please do not hesitate to make a pull request!
+
+
+## Paper 1.21.1 port (Lakuna-2901 fork, 0.1-lakuna.1)
+
+Ported to Paper 1.21.1 / Java 21 (api-version '1.21'), Maven build.
+The v1_16_R3 NMS fake-player NPCs (with skins) and Netty packet reader were
+replaced with real invulnerable Villager entities tagged in PDC, clicked via
+PlayerInteractEntityEvent; NPC skins are not supported. Enchantment/potion
+renames applied. License (Apache-2.0) unchanged, bundled in the jar.

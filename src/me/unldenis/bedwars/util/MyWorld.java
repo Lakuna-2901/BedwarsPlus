@@ -3,7 +3,7 @@ package me.unldenis.bedwars.util;
 import org.bukkit.WorldCreator;
 import java.io.IOException;
 import org.bukkit.Bukkit;
-import org.bukkit.craftbukkit.libs.org.apache.commons.io.FileUtils;
+import org.apache.commons.io.FileUtils;
 import java.io.File;
 import me.unldenis.bedwars.Bedwars;
 
@@ -23,7 +23,7 @@ public class MyWorld
             final File f = listFiles[i];
             try {
                 FileUtils.copyFileToDirectory(f, new File(this.main.getDataFolder() + "/saves/" + name + "/"));
-                Bukkit.getConsoleSender().sendMessage("Saved §e" + f.getName());
+                Bukkit.getConsoleSender().sendMessage("Saved ï¿½e" + f.getName());
             }
             catch (IOException e) {
                 e.printStackTrace();
@@ -54,7 +54,7 @@ public class MyWorld
             final File f = listFiles2[j];
             try {
                 FileUtils.copyFileToDirectory(f, new File(String.valueOf(path) + "/region/"));
-                Bukkit.getConsoleSender().sendMessage("Copied §e" + f.getName());
+                Bukkit.getConsoleSender().sendMessage("Copied ï¿½e" + f.getName());
             }
             catch (IOException e) {
                 e.printStackTrace();

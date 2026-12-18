@@ -58,21 +58,21 @@ public class Villager implements InventoryHolder
         this.items.add(N_0);
         
         final Categories N_2 = new Categories(1);
-        N_2.add(new Item(Material.IRON_PICKAXE, Enchantment.DIG_SPEED, 1, 1, null, Item.Currency.Bronze, 12));
-        N_2.add(new Item(Material.IRON_PICKAXE, Enchantment.DIG_SPEED, 2, 1, null, Item.Currency.Iron, 6));
-        N_2.add(new Item(Material.DIAMOND_PICKAXE, Enchantment.DIG_SPEED, 3, 1, null, Item.Currency.Gold, 2));
+        N_2.add(new Item(Material.IRON_PICKAXE, Enchantment.EFFICIENCY, 1, 1, null, Item.Currency.Bronze, 12));
+        N_2.add(new Item(Material.IRON_PICKAXE, Enchantment.EFFICIENCY, 2, 1, null, Item.Currency.Iron, 6));
+        N_2.add(new Item(Material.DIAMOND_PICKAXE, Enchantment.EFFICIENCY, 3, 1, null, Item.Currency.Gold, 2));
         this.items.add(N_2);
         
         final Categories N_3 = new Categories(2);
-        N_3.add(new Item(Material.LEATHER_CHESTPLATE, this.playerTeamType, Enchantment.PROTECTION_ENVIRONMENTAL, 1, 1, null, Item.Currency.Iron, 3));
-        N_3.add(new Item(Material.LEATHER_CHESTPLATE, this.playerTeamType, Enchantment.PROTECTION_ENVIRONMENTAL, 2, 1, null, Item.Currency.Gold, 1));
+        N_3.add(new Item(Material.LEATHER_CHESTPLATE, this.playerTeamType, Enchantment.PROTECTION, 1, 1, null, Item.Currency.Iron, 3));
+        N_3.add(new Item(Material.LEATHER_CHESTPLATE, this.playerTeamType, Enchantment.PROTECTION, 2, 1, null, Item.Currency.Gold, 1));
         this.items.add(N_3);
         
         final Categories N_4 = new Categories(3);
         N_4.add(new Item(Material.STICK, Enchantment.KNOCKBACK, 1, 1, null, Item.Currency.Bronze, 8));
-        N_4.add(new Item(Material.IRON_SWORD, Enchantment.DAMAGE_ALL, 1, 1, null, Item.Currency.Iron, 1));
-        N_4.add(new Item(Material.IRON_SWORD, Enchantment.DAMAGE_ALL, 2, 1, null, Item.Currency.Iron, 3));
-        N_4.add(new Item(Material.DIAMOND_SWORD, Enchantment.DAMAGE_ALL, 1, 1, null, Item.Currency.Gold, 3));
+        N_4.add(new Item(Material.IRON_SWORD, Enchantment.SHARPNESS, 1, 1, null, Item.Currency.Iron, 1));
+        N_4.add(new Item(Material.IRON_SWORD, Enchantment.SHARPNESS, 2, 1, null, Item.Currency.Iron, 3));
+        N_4.add(new Item(Material.DIAMOND_SWORD, Enchantment.SHARPNESS, 1, 1, null, Item.Currency.Gold, 3));
         this.items.add(N_4);
         
         final Categories N_5 = new Categories(4);
@@ -91,8 +91,8 @@ public class Villager implements InventoryHolder
         this.items.add(N_7);
         
         final Categories N_8 = new Categories(7);
-        N_8.add(new Item(Material.POTION, 1, PotionType.REGEN, true, false, null, Item.Currency.Iron, 3));
-        N_8.add(new Item(Material.POTION, 1, PotionType.SPEED, true, false, null, Item.Currency.Iron, 5));
+        N_8.add(new Item(Material.POTION, 1, PotionType.REGENERATION, true, false, null, Item.Currency.Iron, 3));
+        N_8.add(new Item(Material.POTION, 1, PotionType.SWIFTNESS, true, false, null, Item.Currency.Iron, 5));
         N_8.add(new Item(Material.POTION, 1, PotionType.INVISIBILITY, true, false, null, Item.Currency.Gold, 2));
         this.items.add(N_8);
     }

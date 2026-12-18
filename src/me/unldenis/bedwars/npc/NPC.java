@@ -1,140 +1,82 @@
-
 package me.unldenis.bedwars.npc;
 
-import net.minecraft.server.v1_16_R3.DataWatcher;
-import net.minecraft.server.v1_16_R3.PacketPlayOutEntityMetadata;
-import net.minecraft.server.v1_16_R3.DataWatcherObject;
-import net.minecraft.server.v1_16_R3.DataWatcherRegistry;
-import java.io.IOException;
-import com.mojang.authlib.properties.Property;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.URL;
-import javax.net.ssl.HttpsURLConnection;
-import net.minecraft.server.v1_16_R3.PacketPlayOutScoreboardTeam;
-import net.minecraft.server.v1_16_R3.ScoreboardTeamBase;
-import net.minecraft.server.v1_16_R3.ScoreboardTeam;
-import org.bukkit.craftbukkit.v1_16_R3.scoreboard.CraftScoreboard;
-import net.minecraft.server.v1_16_R3.PacketPlayOutEntityDestroy;
-import net.minecraft.server.v1_16_R3.PlayerConnection;
-import net.minecraft.server.v1_16_R3.Entity;
-import net.minecraft.server.v1_16_R3.PacketPlayOutEntityHeadRotation;
-import net.minecraft.server.v1_16_R3.EntityHuman;
-import net.minecraft.server.v1_16_R3.PacketPlayOutNamedEntitySpawn;
-import net.minecraft.server.v1_16_R3.WorldServer;
-import net.minecraft.server.v1_16_R3.MinecraftServer;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.craftbukkit.v1_16_R3.entity.CraftPlayer;
-import org.bukkit.entity.Player;
-import net.minecraft.server.v1_16_R3.PacketPlayOutPlayerInfo;
-import net.minecraft.server.v1_16_R3.PlayerInteractManager;
-import java.util.UUID;
-import org.bukkit.craftbukkit.v1_16_R3.CraftWorld;
-import org.bukkit.Bukkit;
-import org.bukkit.craftbukkit.v1_16_R3.CraftServer;
-import org.bukkit.Location;
 import me.unldenis.bedwars.Bedwars;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
+import org.bukkit.persistence.PersistentDataType;
+
 import java.util.ArrayList;
-import com.mojang.authlib.GameProfile;
-import net.minecraft.server.v1_16_R3.EntityPlayer;
 import java.util.List;
 
-public class NPC
-{
-    private static List<NPC> NPC = new ArrayList<NPC>();
-    private EntityPlayer npc;
-    private GameProfile gameProfile;
-    private String name;
-    private String skin;
-        
-    public NPC(final Bedwars main, final String name, final Location location, final String skin) {
-        me.unldenis.bedwars.npc.NPC.NPC.add(this);
-        this.name = name;
-        this.skin = skin;
-        final MinecraftServer nmsServer = (MinecraftServer)((CraftServer)Bukkit.getServer()).getServer();
-        final WorldServer nmsWorld = ((CraftWorld)Bukkit.getWorld(location.getWorld().getName())).getHandle();
-        this.gameProfile = new GameProfile(UUID.randomUUID(), "");
-        (this.npc = new EntityPlayer(nmsServer, nmsWorld, this.gameProfile, new PlayerInteractManager(nmsWorld))).setLocation(location.getX(), location.getY(), location.getZ(), location.getYaw(), location.getPitch());
-        Bukkit.getScheduler().runTaskLater((Plugin)main, (Runnable)new Runnable() {
-            @Override
-            public void run() {
-                final PacketPlayOutPlayerInfo info = new PacketPlayOutPlayerInfo(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.REMOVE_PLAYER, new EntityPlayer[] { me.unldenis.bedwars.npc.NPC.this.npc });
-                for (final Player p : Bukkit.getOnlinePlayers()) {
-                    ((CraftPlayer)p).getHandle().playerConnection.sendPacket(info);
-                }
-            }
-        }, 2L);
-    }
-    
-    public void addNPCPacket(final Player player) {
-        this.resetName(player);
-        final PlayerConnection connection = ((CraftPlayer)player).getHandle().playerConnection;
-        connection.sendPacket(new PacketPlayOutPlayerInfo(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER, new EntityPlayer[] { this.npc }));
-        connection.sendPacket(new PacketPlayOutNamedEntitySpawn((EntityHuman)this.npc));
-        connection.sendPacket(new PacketPlayOutEntityHeadRotation((Entity)this.npc, (byte)(this.npc.yaw * 256.0f / 360.0f)));
-    }
-    
-    public void removeNPCPacket(final Player player) {
-        final PlayerConnection connection = ((CraftPlayer)player).getHandle().playerConnection;
-        connection.sendPacket(new PacketPlayOutEntityDestroy(new int[] { this.npc.getId() }));
-    }
-    
-    public void resetName(final Player player) {
-        final PacketPlayOutPlayerInfo info = new PacketPlayOutPlayerInfo(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.REMOVE_PLAYER, new EntityPlayer[] { this.npc });
-        ((CraftPlayer)player).getHandle().playerConnection.sendPacket(info);
-        final ScoreboardTeam team = new ScoreboardTeam(((CraftScoreboard)Bukkit.getScoreboardManager().getMainScoreboard()).getHandle(), player.getName());
-        team.setNameTagVisibility(ScoreboardTeamBase.EnumNameTagVisibility.NEVER);
-        final ArrayList<String> playerToAdd = new ArrayList<String>();
-        playerToAdd.add(this.npc.getName());
-        ((CraftPlayer)player).getHandle().playerConnection.sendPacket(new PacketPlayOutScoreboardTeam(team, 1));
-        ((CraftPlayer)player).getHandle().playerConnection.sendPacket(new PacketPlayOutScoreboardTeam(team, 0));
-        ((CraftPlayer)player).getHandle().playerConnection.sendPacket(new PacketPlayOutScoreboardTeam(team, playerToAdd, 3));
-    }
-    
-    public void sendSetNPCSkinPacket(final Player player) {
-        this.removeNPCPacket(player);
-        this.resetName(player);
-        try {
-            final HttpsURLConnection connection = (HttpsURLConnection)new URL(String.format("https://api.ashcon.app/mojang/v2/user/%s", this.skin)).openConnection();
-            if (connection.getResponseCode() == 200) {
-                final ArrayList<String> lines = new ArrayList<String>();
-                final BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-                reader.lines().forEach(lines::add);
-                final String reply = String.join(" ", lines);
-                final int indexOfValue = reply.indexOf("\"value\": \"");
-                final int indexOfSignature = reply.indexOf("\"signature\": \"");
-                final String skin = reply.substring(indexOfValue + 10, reply.indexOf("\"", indexOfValue + 10));
-                final String signature = reply.substring(indexOfSignature + 14, reply.indexOf("\"", indexOfSignature + 14));
-                this.gameProfile.getProperties().put((String)"textures", new Property("textures", skin, signature));
+/**
+ * Port: upstream used v1_16_R3 NMS fake-player packets with skins.
+ * Replaced with a real invulnerable Villager entity tagged in PDC;
+ * clicks are detected via PlayerInteractEntityEvent (see PacketReader).
+ * Skin support is dropped.
+ */
+public class NPC {
+    private static final List<NPC> NPCS = new ArrayList<>();
+    public static final String PDC_KEY = "bedwars-npc-type";
 
-            }
-            else {
-                Bukkit.getConsoleSender().sendMessage("Connection could not be opened when fetching player skin (Response code " + connection.getResponseCode() + ", " + connection.getResponseMessage() + ")");
-            }
-        }
-        catch (IOException e) {
-            e.printStackTrace();
-        }
-        final DataWatcher watcher = this.npc.getDataWatcher();
-        watcher.set(new DataWatcherObject<>(16, DataWatcherRegistry.a), (byte)127);
-        final PacketPlayOutEntityMetadata packet = new PacketPlayOutEntityMetadata(this.npc.getId(), watcher, true);
-        ((CraftPlayer)player).getHandle().playerConnection.sendPacket(packet);
-        this.addNPCPacket(player);
+    private final Bedwars main;
+    private final String name;
+    private final Location location;
+    private final String skin;
+    private Villager entity;
+
+    public NPC(final Bedwars main, final String name, final Location location, final String skin) {
+        this.main = main;
+        this.name = name;
+        this.location = location;
+        this.skin = skin;
+        NPCS.add(this);
+        spawn();
     }
-    
-    public String getName() {
-        return this.name;
+
+    private void spawn() {
+        if (location == null || location.getWorld() == null) return;
+        entity = (Villager) location.getWorld().spawnEntity(location, EntityType.VILLAGER);
+        entity.setAI(false);
+        entity.setInvulnerable(true);
+        entity.setSilent(true);
+        entity.setCustomName(name);
+        entity.setCustomNameVisible(true);
+        entity.setPersistent(false);
+        entity.getPersistentDataContainer().set(
+                new NamespacedKey(main, PDC_KEY), PersistentDataType.STRING, name);
     }
-    
-    public EntityPlayer getEntityPlayer() {
-        return this.npc;
+
+    public void addNPCPacket(final Player player) {
+        // Real entity: visible to everyone automatically.
+        if (entity == null || !entity.isValid()) spawn();
     }
-    
-    public static List<NPC> getNPCs() {
-        return me.unldenis.bedwars.npc.NPC.NPC;
+
+    public void removeNPCPacket(final Player player) {
+        if (entity != null) { entity.remove(); entity = null; }
+        NPCS.remove(this);
     }
-    
-    public boolean hasSkin() {
-        return this.skin != null;
+
+    public void resetName(final Player player) {
+        if (entity != null) entity.setCustomName(name);
+    }
+
+    public void sendSetNPCSkinPacket(final Player player) {
+        // Skins not supported in the port.
+    }
+
+    public String getName() { return name; }
+    public Villager getEntity() { return entity; }
+    public static List<NPC> getNPCs() { return NPCS; }
+    public boolean hasSkin() { return skin != null; }
+
+    public static NPC byEntity(org.bukkit.entity.Entity e, Bedwars main) {
+        String type = e.getPersistentDataContainer().get(
+                new NamespacedKey(main, PDC_KEY), PersistentDataType.STRING);
+        if (type == null) return null;
+        for (NPC npc : NPCS) if (npc.entity != null && npc.entity.getUniqueId().equals(e.getUniqueId())) return npc;
+        return null;
     }
 }
